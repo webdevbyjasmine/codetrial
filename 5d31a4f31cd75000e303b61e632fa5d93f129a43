@@ -1,0 +1,25 @@
+{
+  "base": "3081e65ee1fc9d2a8329ad57582f8ca419d787d3",
+  "head": "5d31a4f31cd75000e303b61e632fa5d93f129a43",
+  "pr_text_lines": 1260,
+  "large_commits": [
+    {
+      "sha": "5d31a4f31cd75000e303b61e632fa5d93f129a43",
+      "text_lines": 1260
+    }
+  ],
+  "coverage_complete": false,
+  "unmeasured_commits": [
+    {
+      "sha": "5d31a4f31cd75000e303b61e632fa5d93f129a43",
+      "paths": [
+        "web/vendor/ruff-wasm/ruff_wasm_bg.wasm"
+      ]
+    }
+  ],
+  "required": true,
+  "status": "pending",
+  "schema_version": 1,
+  "change_id": "I3b4a01a61effd9a2cdad66a4d6be638c7e214150",
+  "workbench_started": false
+}
