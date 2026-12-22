@@ -1,0 +1,1 @@
+{"version":1,"worktree_tree":"dade93b57414d4afa8067e7e06f0024c924bd5c5","receipts":[{"lane":"all","passed":true,"skipped":5,"time":"2026-12-22T15:44:23Z","rustc":"rustc 1.100.1 (20ddd0171 2026-11-25)","cargo":"cargo 1.100.1 (3acc79c0c 2026-11-05)"}]}
