@@ -31,6 +31,9 @@ export function createEditorHistory({ limit = 200, groupDelay = 750 } = {}) {
         entries: [],
         cursor: 0,
         current: copy(snapshot),
+        // What the newest marked entry pushed out past the limit, or a mark
+        // made with no entry to hold it, says about the buffer at cursor 0.
+        base: null,
       });
     active = languages.get(language);
     return copy(active.current);
@@ -53,7 +56,10 @@ export function createEditorHistory({ limit = 200, groupDelay = 750 } = {}) {
     if (merge) previous.after = copy(after);
     else {
       active.entries.push({ before: copy(before), after: copy(after) });
-      if (active.entries.length > limit) active.entries.shift();
+      if (active.entries.length > limit) {
+        const dropped = active.entries.shift();
+        if (dropped.mark) active.base = dropped.mark;
+      }
     }
     active.cursor = active.entries.length;
     group = kind === null ? null : { kind, time: now };
@@ -73,11 +79,37 @@ export function createEditorHistory({ limit = 200, groupDelay = 750 } = {}) {
     return copy(active.current);
   }
 
+  /// Marks the buffer as undo and redo now leave it: "formatted" when a
+  /// formatter wrote it, "starter" when it is the starter code again. The mark
+  /// goes on the entry that made this buffer, so undo past that entry returns
+  /// to whatever an earlier mark says. A mark made without an edit would also
+  /// reach the entry waiting on redo, so that entry keeps the answer it had.
+  function mark(kind) {
+    if (!active) return;
+    const next = active.entries[active.cursor];
+    if (next) next.mark ??= formatted() ? "formatted" : "starter";
+    if (active.cursor) active.entries[active.cursor - 1].mark = kind;
+    else active.base = kind;
+  }
+
+  /// Whether the nearest mark at or before the undo cursor is a formatter's.
+  function formatted() {
+    if (!active) return false;
+    for (let index = active.cursor - 1; index >= 0; index -= 1) {
+      const { mark } = active.entries[index];
+      if (mark) return mark === "formatted";
+    }
+    return active.base === "formatted";
+  }
+
   return {
     select,
     record,
     undo,
     redo,
+    markFormatted: () => mark("formatted"),
+    markStarter: () => mark("starter"),
+    formatted,
     breakGroup: () => (group = null),
   };
 }
